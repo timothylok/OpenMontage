@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import re
 import hashlib
 import logging
 import secrets
@@ -1033,6 +1034,19 @@ class VideoCompose(BaseTool):
                     "composition_id (the id registered in that entry's Root)."
                 ),
             )
+
+        for field, pattern in (
+            ("composition_id", r"[\w-]+"),
+            ("scale", r"\d+(\.\d+)?"),
+            ("crf", r"\d+"),
+            ("concurrency", r"\d+%?"),
+        ):
+            value = bespoke.get(field)
+            if value is not None and not re.fullmatch(pattern, str(value)):
+                return ToolResult(
+                    success=False,
+                    error=f"atelier mode: invalid bespoke.{field}: {value!r}",
+                )
 
         composer_dir = Path(__file__).resolve().parent.parent.parent / "remotion-composer"
         if not composer_dir.exists() or not (composer_dir / "node_modules").exists():

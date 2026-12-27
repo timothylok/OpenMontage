@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from tools.base_tool import (
+    assert_safe_batch_args,
     BaseTool,
     Determinism,
     ExecutionMode,
@@ -241,6 +242,9 @@ class HyperFramesCompose(BaseTool):
 
     _NODE_FLOOR_MAJOR = 22
     _NPM_PACKAGE = "hyperframes"  # published npm name (NOT @hyperframes/cli — that's 404)
+    # Pinned so a new (or hijacked) release never runs unreviewed. Bump deliberately.
+    _NPM_VERSION = "0.10.59"
+    _NPM_SPEC = f"{_NPM_PACKAGE}@{_NPM_VERSION}"
     # Process-level cache for the npm resolve check. Shape:
     #   {"version": "0.4.5"}   → package resolves
     #   {"error": "<short>"}   → resolution failed (offline, unpublished, etc.)
@@ -304,7 +308,7 @@ class HyperFramesCompose(BaseTool):
 
         try:
             proc = subprocess.run(
-                [npm, "view", cls._NPM_PACKAGE, "version"],
+                [npm, "view", cls._NPM_SPEC, "version"],
                 capture_output=True,
                 text=True,
                 timeout=5,
@@ -333,6 +337,11 @@ class HyperFramesCompose(BaseTool):
             cls._npm_resolve_cache = {"version": version}
         return cls._npm_resolve_cache
 
+    @staticmethod
+    def _cli_env() -> dict[str, str]:
+        """Stop `init` pulling agent skills from GitHub unless the user opts in."""
+        return {"HYPERFRAMES_SKIP_SKILLS": "1", **os.environ}
+
     @classmethod
     def _cached_cli_version(cls) -> Optional[str]:
         """Return the CLI version from the local npx cache, or None.
@@ -345,7 +354,7 @@ class HyperFramesCompose(BaseTool):
             return None
         try:
             proc = subprocess.run(
-                [npx, "--offline", cls._NPM_PACKAGE, "--version"],
+                [npx, "--offline", cls._NPM_SPEC, "--version"],
                 capture_output=True,
                 text=True,
                 timeout=15,
@@ -376,7 +385,8 @@ class HyperFramesCompose(BaseTool):
 
         try:
             proc = subprocess.run(
-                [npx, "--yes", cls._NPM_PACKAGE, "doctor", "--json"],
+                [npx, "--yes", cls._NPM_SPEC, "doctor", "--json"],
+                env=cls._cli_env(),
                 capture_output=True,
                 text=True,
                 timeout=20,
@@ -1393,16 +1403,18 @@ class HyperFramesCompose(BaseTool):
         want to raise CalledProcessError on non-zero exits — the caller
         parses lint/validate/render exit codes itself.
         """
-        cmd = ["npx", "--yes", "hyperframes", *args]
+        cmd = ["npx", "--yes", self._NPM_SPEC, *args]
         # On Windows, resolve the .cmd wrapper so subprocess can find it
         # without shell=True.
         if os.name == "nt":
             resolved = shutil.which(cmd[0])
             if resolved:
                 cmd[0] = resolved
+        assert_safe_batch_args(cmd)
         try:
             return subprocess.run(
                 cmd,
+                env=self._cli_env(),
                 capture_output=True,
                 text=True,
                 timeout=timeout,

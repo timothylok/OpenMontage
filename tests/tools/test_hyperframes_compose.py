@@ -319,7 +319,7 @@ def test_npm_resolve_uses_local_cache_without_registry(monkeypatch):
     calls = _fake_npm(monkeypatch, handler)
 
     assert HyperFramesCompose._resolve_npm_package() == {"version": "0.8.20"}
-    assert calls == [["/usr/bin/npx", "--offline", "hyperframes", "--version"]]
+    assert calls == [["/usr/bin/npx", "--offline", HyperFramesCompose._NPM_SPEC, "--version"]]
 
 
 def test_npm_resolve_timeout_is_not_cached(monkeypatch):

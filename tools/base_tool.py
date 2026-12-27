@@ -12,6 +12,7 @@ import inspect
 import json
 import os
 import platform
+import re
 import subprocess
 import shutil
 import time
@@ -649,6 +650,7 @@ class BaseTool(ABC):
             exe = shutil.which(resolved_cmd[0])
             if exe:
                 resolved_cmd[0] = exe
+        assert_safe_batch_args(resolved_cmd)
         try:
             return subprocess.run(
                 resolved_cmd,
@@ -675,6 +677,30 @@ class BaseTool(ABC):
                 stderr=exc.stderr,
                 detail=detail,
             ) from exc
+
+
+def assert_safe_batch_args(cmd: list[str]) -> None:
+    """Reject arguments that cmd.exe would reinterpret.
+
+    Windows runs ``.cmd``/``.bat`` wrappers (npx, npm) through cmd.exe, which
+    parses the command line again. Python only quotes arguments containing
+    whitespace, and no quoting stops ``%VAR%`` expansion.
+    """
+    if not cmd or not str(cmd[0]).lower().endswith((".cmd", ".bat")):
+        return
+    for arg in map(str, cmd[1:]):
+        unquoted = arg != "" and " " not in arg and "\t" not in arg
+        if (
+            any(c in arg for c in '"\r\n')
+            or arg.count("%") >= 2
+            or (unquoted and any(c in arg for c in "&|<>^"))
+        ):
+            raise ValueError(f"Unsafe argument for a Windows batch command: {arg!r}")
+
+
+def redact_url_secrets(text: str) -> str:
+    """Mask credentials carried in URL query strings (e.g. in request errors)."""
+    return re.sub(r"([?&](?:key|token|api_key|apikey)=)[^&\s'\"]+", r"\1***", text)
 
 
 class ToolCommandError(subprocess.CalledProcessError):

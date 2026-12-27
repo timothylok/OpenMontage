@@ -24,6 +24,8 @@ import os
 from pathlib import Path
 from typing import Any, Optional
 
+from tools.base_tool import redact_url_secrets
+
 from .base import Candidate, SearchFilters
 
 
@@ -66,8 +68,13 @@ class PixabayVideoSource:
         if filters.max_duration is not None:
             params["max_duration"] = int(filters.max_duration)
 
-        r = requests.get(_API_URL, params=params, timeout=30)
-        r.raise_for_status()
+        try:
+            r = requests.get(_API_URL, params=params, timeout=30)
+            r.raise_for_status()
+        except Exception as e:
+            # The API key is in the query string, which requests puts in errors.
+            e.args = (redact_url_secrets(str(e)),)
+            raise e from None
         data = r.json()
         hits = data.get("hits", []) or []
 

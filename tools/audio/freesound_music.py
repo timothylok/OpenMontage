@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from tools.base_tool import (
+    redact_url_secrets,
     BaseTool,
     Determinism,
     ExecutionMode,
@@ -148,7 +149,7 @@ class FreesoundMusic(BaseTool):
         except Exception as e:
             return ToolResult(
                 success=False,
-                error=f"Freesound music search failed: {e}",
+                error=redact_url_secrets(f"Freesound music search failed: {e}"),
                 duration_seconds=round(time.time() - start, 2),
             )
 

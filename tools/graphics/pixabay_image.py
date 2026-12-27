@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from tools.base_tool import (
+    redact_url_secrets,
     BaseTool,
     Determinism,
     ExecutionMode,
@@ -171,7 +172,7 @@ class PixabayImage(BaseTool):
             output_path.write_bytes(image_response.content)
 
         except Exception as e:
-            return ToolResult(success=False, error=f"Pixabay image search failed: {e}")
+            return ToolResult(success=False, error=redact_url_secrets(f"Pixabay image search failed: {e}"))
 
         return ToolResult(
             success=True,
