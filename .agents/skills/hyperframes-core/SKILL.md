@@ -70,9 +70,9 @@ Surfaced here; full rationale in the linked reference. Do not violate:
 
 Use `hyperframes-cli` for command details
 
-- [ ] `npx hyperframes lint` passes (0 errors)
-- [ ] `npx hyperframes validate` passes (0 console errors)
-- [ ] `npx hyperframes inspect` passes (0 errors)
-- [ ] Projects with sub-compositions: `npx hyperframes snapshot --at <midpoints>` and eyeball each frame
-- [ ] `npx hyperframes preview` for review (the user can edit anything in Studio's timeline)
-- [ ] `npx hyperframes render` only after the user approves
+- [ ] `npx --yes hyperframes@0.10.59 lint` passes (0 errors)
+- [ ] `npx --yes hyperframes@0.10.59 validate` passes (0 console errors)
+- [ ] `npx --yes hyperframes@0.10.59 inspect` passes (0 errors)
+- [ ] Projects with sub-compositions: `npx --yes hyperframes@0.10.59 snapshot --at <midpoints>` and eyeball each frame
+- [ ] `npx --yes hyperframes@0.10.59 preview` for review (the user can edit anything in Studio's timeline)
+- [ ] `npx --yes hyperframes@0.10.59 render` only after the user approves

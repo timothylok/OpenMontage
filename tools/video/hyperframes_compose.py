@@ -64,11 +64,11 @@ class HyperFramesCompose(BaseTool):
     install_instructions = (
         "Requires Node.js >= 22 (https://nodejs.org/) and FFmpeg "
         "(https://ffmpeg.org/download.html). The HyperFrames CLI is fetched "
-        "on first use via `npx hyperframes` (npm package: `hyperframes`). "
+        "on first use via `npx --yes hyperframes@0.10.59` (npm package: `hyperframes`). "
         "Note: the upstream monorepo develops the package as `@hyperframes/cli`, "
         "but it publishes to npm as `hyperframes`. `npx @hyperframes/cli` "
         "returns 404 -- do NOT use that form. Verify setup with "
-        "`npx hyperframes doctor` or run the `doctor` operation on this tool."
+        "`npx --yes hyperframes@0.10.59 doctor` or run the `doctor` operation on this tool."
     )
     agent_skills = [
         "hyperframes",
@@ -233,7 +233,7 @@ class HyperFramesCompose(BaseTool):
     ]
     user_visible_verification = [
         "Play the rendered MP4 and verify scene pacing, typography, and audio",
-        "Inspect workspace_path/index.html in a browser via `npx hyperframes preview`",
+        "Inspect workspace_path/index.html in a browser via `npx --yes hyperframes@0.10.59 preview`",
     ]
 
     # ------------------------------------------------------------------
@@ -1397,7 +1397,7 @@ class HyperFramesCompose(BaseTool):
         timeout: int,
         check: bool,
     ) -> subprocess.CompletedProcess:
-        """Invoke `npx hyperframes <args>` with the right Windows quirks.
+        """Invoke `npx --yes hyperframes@0.10.59 <args>` with the right Windows quirks.
 
         We intentionally bypass `self.run_command` here because we do NOT
         want to raise CalledProcessError on non-zero exits — the caller

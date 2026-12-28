@@ -350,7 +350,7 @@ class VideoCompose(BaseTool):
                 "HyperFrames is available for HTML/CSS/GSAP composition. Use it "
                 "for kinetic typography, product promos, launch reels, "
                 "website-to-video, and registry-block-driven scenes. Consumed via "
-                "'npx hyperframes' (npm package: 'hyperframes'). "
+                "'npx --yes hyperframes@0.10.59' (npm package: 'hyperframes'). "
                 "Before locking render_runtime='hyperframes' at the proposal stage, "
                 "verify the runtime with `hyperframes_compose` operation='doctor' "
                 "or `make hyperframes-doctor`. An 'available' flag from the runtime "

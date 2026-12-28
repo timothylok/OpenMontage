@@ -100,8 +100,8 @@ HyperFrames seeks them all to the same composition time.
 After editing a Lottie composition:
 
 ```bash
-npx hyperframes lint
-npx hyperframes validate
+npx --yes hyperframes@0.10.59 lint
+npx --yes hyperframes@0.10.59 validate
 ```
 
 ## Credits And References

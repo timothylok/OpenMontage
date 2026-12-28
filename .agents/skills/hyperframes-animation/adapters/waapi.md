@@ -83,8 +83,8 @@ document.querySelectorAll(".token").forEach((token, index) => {
 After editing a WAAPI composition:
 
 ```bash
-npx hyperframes lint
-npx hyperframes validate
+npx --yes hyperframes@0.10.59 lint
+npx --yes hyperframes@0.10.59 validate
 ```
 
 ## Credits And References

@@ -72,8 +72,8 @@ def test_hyperframes_layer2_skill_names_correct_package():
             "`npx hyperframes` or flag it as a trap."
         )
     # Must mention the correct published name.
-    assert "npx hyperframes" in body, (
-        "skills/core/hyperframes.md must reference `npx hyperframes` (the real "
+    assert "npx --yes hyperframes@0.10.59" in body, (
+        "skills/core/hyperframes.md must reference `npx --yes hyperframes@0.10.59` (the real "
         "published package). A Layer 2 skill missing this would leave agents "
         "stuck if they bypass the tool's install_instructions."
     )
@@ -203,8 +203,8 @@ def test_install_instructions_reference_correct_npm_package_name():
     """
     hint = HyperFramesCompose.install_instructions
     # Must name the correct published package name.
-    assert "`npx hyperframes" in hint or "npm package: `hyperframes`" in hint, (
-        "install_instructions must reference `npx hyperframes` / npm package "
+    assert "`npx --yes hyperframes@0.10.59" in hint or "npm package: `hyperframes`" in hint, (
+        "install_instructions must reference `npx --yes hyperframes@0.10.59` / npm package "
         "`hyperframes` — NOT the monorepo-internal `@hyperframes/cli` name."
     )
     # And ideally warns about the 404 trap so agents don't re-introduce it.

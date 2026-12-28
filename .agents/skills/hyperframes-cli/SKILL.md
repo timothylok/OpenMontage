@@ -1,25 +1,25 @@
 ---
 name: hyperframes-cli
-description: HyperFrames CLI dev loop. Use when running npx hyperframes init, add, catalog, capture, lint, validate, inspect, layout, snapshot, preview, play, render, publish, lambda, doctor, browser, info, upgrade, skills, compositions, docs, benchmark, telemetry, transcribe, tts, or remove-background, or when troubleshooting the HyperFrames build/render environment. Entry point for AWS Lambda cloud rendering (`hyperframes lambda deploy / render / progress / destroy / policies`).
+description: HyperFrames CLI dev loop. Use when running npx --yes hyperframes@0.10.59 init, add, catalog, capture, lint, validate, inspect, layout, snapshot, preview, play, render, publish, lambda, doctor, browser, info, upgrade, skills, compositions, docs, benchmark, telemetry, transcribe, tts, or remove-background, or when troubleshooting the HyperFrames build/render environment. Entry point for AWS Lambda cloud rendering (`hyperframes lambda deploy / render / progress / destroy / policies`).
 ---
 
 # HyperFrames CLI
 
-Everything runs through `npx hyperframes` unless project instructions specify a local wrapper. Obey the local wrapper exactly. Requires Node.js >= 22 and FFmpeg.
+Everything runs through `npx --yes hyperframes@0.10.59` unless project instructions specify a local wrapper. Obey the local wrapper exactly. Requires Node.js >= 22 and FFmpeg.
 
 ## Workflow
 
-1. **Scaffold** — `npx hyperframes init my-video` (or `capture` from a URL). `init` also checks the installed skills against the latest on GitHub and updates the global set if any are out of date. The `--skip-skills` flag is currently neutered (temporary, while the skills.sh registry catches up), so every `init` runs this check and pulls our latest skills regardless.
+1. **Scaffold** — `npx --yes hyperframes@0.10.59 init my-video` (or `capture` from a URL). `init` also checks the installed skills against the latest on GitHub and updates the global set if any are out of date. The `--skip-skills` flag is currently neutered (temporary, while the skills.sh registry catches up), so every `init` runs this check and pulls our latest skills regardless.
 2. **Write** — author HTML composition (see the `hyperframes-core` skill)
-3. **Lint** — `npx hyperframes lint`
-4. **Validate** — `npx hyperframes validate` (runtime errors + contrast)
-5. **Visual inspect** — `npx hyperframes inspect`
-6. **Preview** — `npx hyperframes preview` opens **Studio**, the timeline editor where the user can manually edit anything (not just watch). Review there, then ask before rendering.
+3. **Lint** — `npx --yes hyperframes@0.10.59 lint`
+4. **Validate** — `npx --yes hyperframes@0.10.59 validate` (runtime errors + contrast)
+5. **Visual inspect** — `npx --yes hyperframes@0.10.59 inspect`
+6. **Preview** — `npx --yes hyperframes@0.10.59 preview` opens **Studio**, the timeline editor where the user can manually edit anything (not just watch). Review there, then ask before rendering.
 7. **Render** — pick the variant:
-   - Iterate: `npx hyperframes render --quality draft`
-   - Deliver: `npx hyperframes render --quality high --output out.mp4`
-   - CI / cross-host repro: `npx hyperframes render --docker --strict --output out.mp4`
-   - Cloud (long / large): `npx hyperframes lambda render ./my-project --width 1920 --height 1080 --wait` (see Lambda below)
+   - Iterate: `npx --yes hyperframes@0.10.59 render --quality draft`
+   - Deliver: `npx --yes hyperframes@0.10.59 render --quality high --output out.mp4`
+   - CI / cross-host repro: `npx --yes hyperframes@0.10.59 render --docker --strict --output out.mp4`
+   - Cloud (long / large): `npx --yes hyperframes@0.10.59 lambda render ./my-project --width 1920 --height 1080 --wait` (see Lambda below)
 
 Run lint, validate, and inspect before preview. `lint` catches missing `data-composition-id`, overlapping tracks, and unregistered timelines. `validate` loads the composition in headless Chrome and reports runtime console errors plus WCAG contrast issues. `inspect` seeks through the timeline and reports text spilling out of bubbles/containers or off the canvas — and, when a `*.motion.json` sidecar is present, verifies motion intent (entrances firing under seek, stagger order, in-frame, liveness) against that same seeked timeline.
 
@@ -30,7 +30,7 @@ For motion-heavy work, prefer snapshot-driven iteration and a `*.motion.json` si
 Cross-cutting rules that hold for every command:
 
 - **`--json` is available on every command except `render`, `preview`, and `play`.** Use it for any agent / CI invocation of the supported commands; output includes a `_meta` envelope (cli version, latest available, update advice). `render` reports status via stdout + exit code only — verify success with the post-render check below; `preview` / `play` are servers, no JSON.
-- **`doctor --json` always exits 0**, even when the environment is broken. Gate on the payload's `ok` field: `npx hyperframes doctor --json | jq -e '.ok' > /dev/null`. This insulates pipelines from CLI release churn.
+- **`doctor --json` always exits 0**, even when the environment is broken. Gate on the payload's `ok` field: `npx --yes hyperframes@0.10.59 doctor --json | jq -e '.ok' > /dev/null`. This insulates pipelines from CLI release churn.
 - **Non-TTY mode is auto-detected.** When `stdout` is not a TTY (CI, agents, piped output) the CLI auto-switches to non-interactive; `init` then **requires `--example`**. Pass `--non-interactive` to force this mode even on a TTY.
 - **CI gating on render**: `--strict` fails on lint errors, `--strict-all` fails on warnings too, `--strict-variables` fails on undeclared `--variables` keys.
 - **Paths in `--json` are redacted** — `$HOME` becomes the literal `$HOME` so output is safe to paste into bug reports and agent contexts.
@@ -60,9 +60,9 @@ Cross-cutting rules that hold for every command:
 `hyperframes lambda` deploys distributed rendering to AWS Lambda and drives renders from your laptop or CI. End-to-end is three commands:
 
 ```bash
-npx hyperframes lambda deploy                                             # provision SAM stack (Lambda + Step Functions + S3)
-npx hyperframes lambda render ./my-project --width 1920 --height 1080 --wait
-npx hyperframes lambda destroy                                            # tear down (S3 bucket is retained)
+npx --yes hyperframes@0.10.59 lambda deploy                                             # provision SAM stack (Lambda + Step Functions + S3)
+npx --yes hyperframes@0.10.59 lambda render ./my-project --width 1920 --height 1080 --wait
+npx --yes hyperframes@0.10.59 lambda destroy                                            # tear down (S3 bucket is retained)
 ```
 
 Use Lambda when a render is too long / too large for one host (multi-minute videos, 4K, large parallel batches) and you have AWS credentials configured. For dev-loop iteration stay on local `render`.
@@ -74,8 +74,8 @@ See `references/lambda.md` for prerequisites, all 6 subcommands (`deploy`, `site
 ### Static gates
 
 ```bash
-npx hyperframes lint
-npx hyperframes validate
+npx --yes hyperframes@0.10.59 lint
+npx --yes hyperframes@0.10.59 validate
 ```
 
 Add `inspect` for layout-sensitive work and `render --strict` in CI to fail on lint errors.
@@ -89,10 +89,10 @@ Use `hyperframes snapshot` — it loads the project the same way `render` does (
 ```bash
 # Capture one frame at the midpoint of every sub-composition.
 # Midpoints = data-start + data-duration/2 for each host slot in index.html.
-npx hyperframes snapshot --at <t1>,<t2>,<t3>,...
+npx --yes hyperframes@0.10.59 snapshot --at <t1>,<t2>,<t3>,...
 
 # Or, if you don't need per-scene targeting, an evenly-spaced sample:
-npx hyperframes snapshot --frames 9
+npx --yes hyperframes@0.10.59 snapshot --frames 9
 ```
 
 Output lands in `snapshots/frame-NN-at-Xs.png`. Eyeball each frame against the scene plan.
@@ -106,4 +106,4 @@ Per-frame red flags (each maps to a specific failure mode the static gates miss)
 | Hero element of the scene is missing entirely; only background + watermark visible | Host-id ≠ template id (Pitfall 2) — timeline never ran, frame captured at initial state     |
 | Snapshot command logs `Sub-composition timelines not registered after 45000ms`     | Pitfall 2 — direct confirmation                                                             |
 
-`snapshots/` can be deleted after eyeballing; the user-facing final render is a separate pass with `npx hyperframes render`.
+`snapshots/` can be deleted after eyeballing; the user-facing final render is a separate pass with `npx --yes hyperframes@0.10.59 render`.

@@ -118,8 +118,8 @@ If several mixers exist, seek all of them from the same `time`.
 After editing a Three.js composition:
 
 ```bash
-npx hyperframes lint
-npx hyperframes validate
+npx --yes hyperframes@0.10.59 lint
+npx --yes hyperframes@0.10.59 validate
 ```
 
 ## Credits And References

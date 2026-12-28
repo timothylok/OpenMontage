@@ -113,11 +113,11 @@ tl.seek(0);
 
 ## Pre-Built Caption Components
 
-Before building caption styles from scratch, check the registry — 15 ready-to-use caption components cover the most common styles. Install with `npx hyperframes add <name>` and wire as a sub-composition via `data-composition-src` (see `hyperframes-registry`).
+Before building caption styles from scratch, check the registry — 15 ready-to-use caption components cover the most common styles. Install with `npx --yes hyperframes@0.10.59 add <name>` and wire as a sub-composition via `data-composition-src` (see `hyperframes-registry`).
 
 ```bash
-npx hyperframes catalog --tag caption-style   # list all caption components
-npx hyperframes add caption-highlight         # install a specific one
+npx --yes hyperframes@0.10.59 catalog --tag caption-style   # list all caption components
+npx --yes hyperframes@0.10.59 add caption-highlight         # install a specific one
 ```
 
 | Style                     | Component                    | Best for                     |

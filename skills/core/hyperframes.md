@@ -77,7 +77,7 @@ If the brief's `delivery_promise.motion_required` is `true` (sci-fi trailer,
 cinematic teaser, hype edit, any brief whose promise depends on real motion),
 then the runtime chosen at proposal is a **commitment**, not a hint. Compose
 MUST NOT downgrade to FFmpeg Ken Burns. If the chosen runtime fails (Remotion
-not installed, `npx hyperframes doctor` reports a blocker), surface the blocker
+not installed, `npx --yes hyperframes@0.10.59 doctor` reports a blocker), surface the blocker
 per `AGENT_GUIDE.md` > "Escalate Blockers Explicitly" and wait for user
 approval before switching runtime.
 
@@ -135,7 +135,7 @@ gitignored with the rest of the production workspace.
 
 - HyperFrames resolves `data-composition-src`, `src=`, and registry blocks
   relative to the project root. A shared workspace breaks this.
-- `npx hyperframes lint | validate | render` all operate on a project
+- `npx --yes hyperframes@0.10.59 lint | validate | render` all operate on a project
   directory. They don't take an abstract composition ID the way Remotion does.
 - Assets live next to the HTML that references them, matching the
   `website-to-video` reference workflow.
@@ -223,9 +223,9 @@ Floor requirements (all must hold for `runtime_available: true`):
 - Node.js major version ≥ 22
 - `ffmpeg` binary on PATH
 - `npx` on PATH (bundled with Node.js)
-- `npx hyperframes doctor` exits 0, OR a lightweight equivalent check passes
+- `npx --yes hyperframes@0.10.59 doctor` exits 0, OR a lightweight equivalent check passes
 
-`bun` is NOT required — HyperFrames is consumable via `npx hyperframes` (published npm package name is `hyperframes`; the monorepo-internal `@hyperframes/cli` name is NOT on the public npm registry and returns 404).
+`bun` is NOT required — HyperFrames is consumable via `npx --yes hyperframes@0.10.59` (published npm package name is `hyperframes`; the monorepo-internal `@hyperframes/cli` name is NOT on the public npm registry and returns 404).
 
 When `runtime_available: false`, preflight must surface the reason and the
 install instructions. Per `AGENT_GUIDE.md` Setup Offer Protocol, group the
@@ -242,15 +242,15 @@ fix by effort:
 HyperFrames ships a real validation stack. Run **all** of these before
 declaring a render complete:
 
-1. **`npx hyperframes lint`** — static contract checks (duplicate ids,
+1. **`npx --yes hyperframes@0.10.59 lint`** — static contract checks (duplicate ids,
    overlapping tracks, missing `data-composition-id`, unregistered timelines).
    MUST pass before render.
-2. **`npx hyperframes validate`** — browser-based runtime checks: seeks into
+2. **`npx --yes hyperframes@0.10.59 validate`** — browser-based runtime checks: seeks into
    the paused composition, screenshots, samples pixels, computes WCAG
    contrast ratios, verifies `window.__timelines` registration and
    `class="clip"` on timed elements. MUST pass before render (contrast can
    be deferred with `--no-contrast` during iteration, but not for final).
-3. **`npx hyperframes render --quality standard`** — produces the MP4.
+3. **`npx --yes hyperframes@0.10.59 render --quality standard`** — produces the MP4.
 4. **Post-render final review** — probe with ffprobe, sample frames,
    transcribe audio, compare to script. Same contract as the Remotion path.
    See `final_review.schema.json`.
@@ -372,7 +372,7 @@ HyperFrames renders with 640×360 Pexels sources.
 ### Always preview-scrub footage-forward scenes before render
 
 60-minute renders are expensive. Before committing to a full render,
-open the Launch preview panel (or `npx hyperframes preview`) and scrub
+open the Launch preview panel (or `npx --yes hyperframes@0.10.59 preview`) and scrub
 to at least one scene per chapter where b-roll should dominate. The
 tiny-video bug — and similar layout issues like "lower-third text sits
 off-screen at 1080p" — are 2-second visual checks at preview time and
