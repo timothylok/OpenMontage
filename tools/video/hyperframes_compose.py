@@ -874,6 +874,8 @@ class HyperFramesCompose(BaseTool):
             inputs.get("profile"), inputs.get("fps", 30)
         )
         quality = inputs.get("quality", "standard")
+        if quality not in ("draft", "standard", "high"):
+            return ToolResult(success=False, error=f"Invalid quality: {quality!r}")
         args = [
             "render",
             "--output", str(output_path),
@@ -971,6 +973,8 @@ class HyperFramesCompose(BaseTool):
             inputs.get("profile"), inputs.get("fps", 30)
         )
         quality = inputs.get("quality", "standard")
+        if quality not in ("draft", "standard", "high"):
+            return ToolResult(success=False, error=f"Invalid quality: {quality!r}")
         args = [
             "render",
             "--output", str(output_path),

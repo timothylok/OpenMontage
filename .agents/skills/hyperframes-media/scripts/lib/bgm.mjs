@@ -28,9 +28,6 @@ const LYRIA_PY_PROBE = "import google.genai";
 function pyOk(probe) {
   return spawnSync("python3", ["-c", probe], { stdio: "ignore" }).status === 0;
 }
-function pipInstall(deps) {
-  return spawnSync("pip", ["install", "-q", ...deps], { stdio: "ignore" }).status === 0;
-}
 
 // ── retrieval (HeyGen music library) ──────────────────────────────────────────
 export async function retrieveBgm({ query, headers, hyperframesDir, hasVoice }) {
@@ -111,12 +108,9 @@ export function generateBgmDetached({
 
   const lyriaConfigured = !!lyriaKey() && !!lyriaRecipe && existsSync(lyriaRecipe);
 
-  // Make a backend runnable: prefer Lyria when configured (install google-genai
-  // on demand), else ensure local MusicGen deps. Installs are synchronous here —
-  // generation itself is detached, so the engine still returns promptly.
-  if (lyriaConfigured && !pyOk(LYRIA_PY_PROBE)) pipInstall(LYRIA_PY_DEPS);
+  // Prefer Lyria when configured, else local MusicGen. Missing packages are
+  // never installed from here; the disabled reason tells the user what to add.
   const useLyria = lyriaConfigured && pyOk(LYRIA_PY_PROBE);
-  if (!useLyria && !pyOk(BGM_PY_PROBE)) pipInstall(BGM_PY_DEPS);
 
   const fd = openSync(log, "w");
   if (useLyria) {
@@ -160,7 +154,7 @@ export function generateBgmDetached({
   return {
     disabled: true,
     reason: lyriaConfigured
-      ? `Lyria configured but google-genai uninstallable, and local MusicGen unavailable (pip install ${BGM_PY_DEPS.join(" ")})`
+      ? `Lyria configured but google-genai is not installed (pip install ${LYRIA_PY_DEPS.join(" ")}), and local MusicGen is unavailable (pip install ${BGM_PY_DEPS.join(" ")})`
       : `no Lyria key/recipe and local MusicGen deps unavailable (pip install ${BGM_PY_DEPS.join(" ")})`,
   };
 }

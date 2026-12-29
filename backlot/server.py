@@ -252,12 +252,7 @@ def create_app() -> FastAPI:
 
     @app.get("/thumb/{project_id}/{file_path:path}")
     async def thumb(project_id: str, file_path: str, w: int = 640) -> FileResponse:
-        project_dir = _safe_project_dir(project_id)
-        target = (project_dir / file_path).resolve()
-        try:
-            target.relative_to(project_dir.resolve())
-        except ValueError:
-            raise HTTPException(status_code=403, detail="path escapes project")
+        target = _safe_project_file(_safe_project_dir(project_id), file_path)
         if not target.is_file():
             raise HTTPException(status_code=404, detail="media not found")
         width = min(THUMB_WIDTHS, key=lambda x: abs(x - w))
@@ -274,12 +269,7 @@ def create_app() -> FastAPI:
 
     @app.get("/media/{project_id}/{file_path:path}")
     async def media(project_id: str, file_path: str) -> FileResponse:
-        project_dir = _safe_project_dir(project_id)
-        target = (project_dir / file_path).resolve()
-        try:
-            target.relative_to(project_dir.resolve())
-        except ValueError:
-            raise HTTPException(status_code=403, detail="path escapes project")
+        target = _safe_project_file(_safe_project_dir(project_id), file_path)
         if not target.is_file():
             raise HTTPException(status_code=404, detail="media not found")
         return FileResponse(target)
@@ -329,6 +319,19 @@ def _safe_project_dir(project_id: str) -> Path:
     if not project_dir.is_dir():
         raise HTTPException(status_code=404, detail=f"unknown project: {project_id}")
     return project_dir
+
+
+def _safe_project_file(project_dir: Path, file_path: str) -> Path:
+    # Checked before resolve(): on Windows, resolving \\host\share contacts that
+    # host (and can send it the user's login hash) even if we reject it after.
+    if file_path.startswith("/") or any(c in file_path for c in "\\:"):
+        raise HTTPException(status_code=403, detail="path escapes project")
+    target = (project_dir / file_path).resolve()
+    try:
+        target.relative_to(project_dir.resolve())
+    except ValueError:
+        raise HTTPException(status_code=403, detail="path escapes project")
+    return target
 
 
 def _sse(payload: dict) -> str:

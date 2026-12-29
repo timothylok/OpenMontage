@@ -688,11 +688,17 @@ def assert_safe_batch_args(cmd: list[str]) -> None:
     """
     if not cmd or not str(cmd[0]).lower().endswith((".cmd", ".bat")):
         return
+    # cmd.exe expands %...% across the whole line, so one "%" in each of two
+    # arguments pairs up just like two in the same argument.
+    if sum(str(part).count("%") for part in cmd) >= 2:
+        raise ValueError(
+            "Unsafe arguments for a Windows batch command: more than one '%' "
+            f"in {[str(a) for a in cmd[1:] if '%' in str(a)]!r}"
+        )
     for arg in map(str, cmd[1:]):
         unquoted = arg != "" and " " not in arg and "\t" not in arg
         if (
             any(c in arg for c in '"\r\n')
-            or arg.count("%") >= 2
             or (unquoted and any(c in arg for c in "&|<>^"))
         ):
             raise ValueError(f"Unsafe argument for a Windows batch command: {arg!r}")

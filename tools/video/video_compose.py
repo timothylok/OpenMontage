@@ -1036,7 +1036,7 @@ class VideoCompose(BaseTool):
             )
 
         for field, pattern in (
-            ("composition_id", r"[\w-]+"),
+            ("composition_id", r"\w[\w-]*"),
             ("scale", r"\d+(\.\d+)?"),
             ("crf", r"\d+"),
             ("concurrency", r"\d+%?"),

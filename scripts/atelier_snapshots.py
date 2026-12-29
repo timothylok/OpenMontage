@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -28,6 +29,9 @@ NPX = shutil.which("npx") or "npx"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 COMPOSER_DIR = REPO_ROOT / "remotion-composer"
+sys.path.insert(0, str(REPO_ROOT))
+
+from tools.base_tool import assert_safe_batch_args  # noqa: E402
 
 
 def _load(path: Path) -> dict:
@@ -70,6 +74,9 @@ def main(argv: list[str] | None = None) -> int:
     if not comp_id:
         print("error: composition id unknown (pass --composition-id or set edit_decisions.bespoke)", file=sys.stderr)
         return 2
+    if not re.fullmatch(r"\w[\w-]*", str(comp_id)):
+        print(f"error: invalid composition id: {comp_id!r}", file=sys.stderr)
+        return 2
 
     fps = args.fps
     if fps is None:
@@ -91,6 +98,11 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if args.only and sid not in args.only:
             continue
+        # The id becomes a file name: no separators, no leading dot.
+        if not re.fullmatch(r"\w[\w.-]*", sid):
+            fail += 1
+            print(f"  {sid!r}: FAILED — unsafe scene id", file=sys.stderr)
+            continue
         start = sc.get("start_seconds")
         end = sc.get("end_seconds")
         mid = ((start + end) / 2) if (start is not None and end is not None) else (start or 0)
@@ -103,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
             f"--public-dir={public_dir.resolve()}",
         ]
         try:
+            assert_safe_batch_args(cmd)
             subprocess.run(cmd, cwd=COMPOSER_DIR, check=True, capture_output=True, text=True, timeout=600)
             ok += 1
             print(f"  {sid}: frame {frame} -> {out.relative_to(REPO_ROOT)}")
